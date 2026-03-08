@@ -1,16 +1,120 @@
-# React + Vite
+# DOI Miner — Scientific Text Extraction & Analysis
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A drag-and-drop web tool for cleaning, sorting, and exploring research article metadata exported from DOI-based pipelines.
 
-Currently, two official plugins are available:
+> Built by **Mark Totonjie** · Stevens Institute of Technology
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## Live Demo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+👉  https://doi-project-data-cleaner-updated.vercel.app/
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## What It Does
+
+DOI Miner takes a CSV of research article metadata (DOIs, titles, authors, years, abstracts) and gives you an interactive dashboard to:
+
+- **Sort** by any column — title, author, year, abstract — ascending or descending
+- **Search** across all fields in real time
+- **Inspect** any record by clicking to expand the full abstract and metadata
+- **Export** the cleaned, sorted data as a new CSV file
+
+No sign-up, no backend, no API keys needed. Everything runs in the browser.
+
+---
+
+## How It Works
+
+### 1. Collect Data (Python Pipeline)
+
+The original `MTDOIPROJECT.py` script handles data collection:
+
+- Reads a list of DOIs from a text file
+- Fetches metadata (title, authors, year, abstract) from **Springer Nature Meta API**
+- Falls back to **Elsevier API** when abstracts are missing
+- Runs **TF–IDF keyword extraction** and **LDA topic modeling** on the abstracts
+- Outputs everything to `articles.csv`
+
+### 2. Clean & Explore (Web Interface)
+
+The React web app picks up where the script leaves off:
+
+- Drag and drop `articles.csv` (or any similarly structured CSV) into the browser
+- Instantly view stats: article count, abstract coverage, year range
+- Click column headers or filter badges to sort
+- Use the search bar to narrow down results
+- Click any row to see the full, untruncated record
+- Export the current filtered/sorted view as a new CSV
+
+---
+
+## Getting Started
+
+### Use the Web App (Recommended)
+
+Just visit the live demo link above and drop your CSV file in. That's it.
+
+### Run Locally
+
+```bash
+git clone https://github.com/mtotonji/DOI-PROJECT-DATA-CLEANER-UPDATED-.git
+cd DOI-PROJECT-DATA-CLEANER-UPDATED-
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+### Run the Python Data Pipeline
+
+```bash
+pip install httpx pandas springernature-api-client spacy nltk scikit-learn matplotlib
+python -m spacy download en_core_web_sm
+python MTDOIPROJECT.py
+```
+
+Requires a `dois.txt` file with one DOI per line in the same directory.
+
+---
+
+## Expected CSV Format
+
+The web interface works with any CSV, but is optimized for files with these columns:
+
+| Column     | Description                        |
+|------------|------------------------------------|
+| `doi`      | Digital Object Identifier          |
+| `title`    | Article title                      |
+| `authors`  | Author names                       |
+| `year`     | Publication year                   |
+| `abstract` | Article abstract                   |
+
+---
+
+## Tech Stack
+
+| Layer       | Technology                                              |
+|-------------|---------------------------------------------------------|
+| Frontend    | React, Vite                                             |
+| Data Pipeline | Python, pandas, scikit-learn, spaCy, NLTK             |
+| APIs        | Springer Nature Meta API, Elsevier ScienceDirect API    |
+| NLP         | TF–IDF, Latent Dirichlet Allocation (LDA)               |
+| Deployment  | Vercel                                                  |
+
+---
+
+## Project Structure
+
+```
+├── src/
+│   ├── DOIMiner.jsx      # Main React web interface
+│   ├── App.jsx            # App entry point
+│   └── main.jsx           # Vite entry
+├── MTDOIPROJECT.py        # Python data collection & analysis pipeline
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
